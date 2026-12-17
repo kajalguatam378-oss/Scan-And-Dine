@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Scan & Dine - browse the menu and place your restaurant order.">
+  <title>Scan &amp; Dine | Digital Restaurant Menu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="Scan and Dine home">
+      <span class="brand-mark">S<span>&</span>D</span>
+      <span>Scan <span class="brand-light">&amp; Dine</span></span>
+    </a>
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <a href="#menu">Menu</a>
+      <a href="#how-it-works">How it works</a>
+    </nav>
+    <a class="cart-link" href="#your-order">Your order <span id="header-cart-count">0</span></a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> GOOD FOOD. EASY ORDERING.</p>
+        <h1>Your table.<br><em>Your menu.</em><br>Your way.</h1>
+        <p class="hero-description">Discover delicious food, add your favourites, and place your order right from your table.</p>
+        <a class="primary-button" href="#menu">Explore the menu <span aria-hidden="true">→</span></a>
+        <div class="hero-note"><span aria-hidden="true">✦</span> Freshly prepared. Made with care.</div>
+      </div>
+      <div class="hero-art" role="img" aria-label="A delicious restaurant meal">
+        <div class="hero-image"></div>
+        <div class="hero-sticker"><span>MADE</span><strong>with<br>love</strong><span>FOR YOU ✳</span></div>
+        <div class="hero-caption"><span class="caption-line"></span> A little something delicious</div>
+      </div>
+    </section>
+
+    <section class="steps-section" id="how-it-works">
+      <div class="section-heading compact-heading">
+        <p class="eyebrow">SIMPLE AS 1, 2, 3</p>
+        <h2>Good food is just<br><em>a few taps away.</em></h2>
+      </div>
+      <div class="steps-grid">
+        <article class="step"><span class="step-number">01</span><div class="step-icon">▦</div><h3>Scan the QR</h3><p>Scan the code at your table to open the digital menu.</p></article>
+        <article class="step"><span class="step-number">02</span><div class="step-icon">＋</div><h3>Choose your food</h3><p>Explore the menu and add your favourite dishes to your order.</p></article>
+        <article class="step"><span class="step-number">03</span><div class="step-icon">♡</div><h3>Place your order</h3><p>Review your order and send it to the restaurant.</p></article>
+      </div>
+    </section>
+
+    <section class="menu-section" id="menu">
+      <div class="menu-top">
+        <div class="section-heading">
+          <p class="eyebrow">MADE FRESH, JUST FOR YOU</p>
+          <h2>Explore our <em>menu.</em></h2>
+          <p class="section-description">A few guest favourites to get you started.</p>
+        </div>
+        <span class="menu-tag">✳ GOOD FOOD, GOOD MOOD</span>
+      </div>
+      <div class="category-list" id="category-list" aria-label="Filter menu by category">
+        <button class="category-button active" data-category="All" type="button">All items</button>
+        <button class="category-button" data-category="Starters" type="button">Starters</button>
+        <button class="category-button" data-category="Main Course" type="button">Main course</button>
+        <button class="category-button" data-category="Pizza" type="button">Pizza</button>
+        <button class="category-button" data-category="Drinks" type="button">Drinks</button>
+      </div>
+      <div class="food-grid" id="food-grid" aria-live="polite"></div>
+    </section>
+
+    <section class="order-section" id="your-order">
+      <div class="order-heading">
+        <div><p class="eyebrow">YOUR PICKS</p><h2>Your <em>order.</em></h2></div>
+        <span class="order-count" id="order-count">0 items</span>
+      </div>
+      <div class="order-layout">
+        <div class="cart-items" id="cart-items">
+          <div class="empty-cart"><span>♡</span><h3>Your cart is waiting</h3><p>Add something tasty from our menu.</p><a href="#menu">Browse menu →</a></div>
+        </div>
+        <aside class="bill-card">
+          <h3>Bill summary</h3>
+          <div class="bill-row"><span>Subtotal</span><strong id="subtotal">₹0</strong></div>
+          <div class="bill-row"><span>Taxes (5%)</span><strong id="taxes">₹0</strong></div>
+          <div class="bill-divider"></div>
+          <div class="bill-row total-row"><span>Total</span><strong id="total">₹0</strong></div>
+          <button class="checkout-button" id="place-order-button" type="button" disabled>Place order <span>→</span></button>
+          <p class="bill-note">Payment and order submission will be connected to the backend.</p>
+        </aside>
+      </div>
+      <p class="order-message" id="order-message" role="status"></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="#"><span class="brand-mark">S<span>&</span>D</span><span>Scan <span class="brand-light">&amp; Dine</span></span></a>
+    <p>Good food brings people together.</p>
+    <span>© <span id="year"></span> Scan &amp; Dine</span>
+  </footer>
+</body>
+</html>
