@@ -24,3 +24,5 @@ main{max-width:1180px;margin:auto;padding:0 28px}.welcome{margin:46px 0 30px;min
 .magazine-card .magazine-details .byline{margin-bottom:9px}
 .magazine-card .edition{margin-top:0}
 @media(max-width:620px){.magazine-cover{height:205px}}
+
+.magazine-cover:has(img) .cover-fallback{display:none}
