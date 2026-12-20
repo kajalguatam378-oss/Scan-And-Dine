@@ -1,30 +1,24 @@
-# Scan & Dine — To-Do List
+# PageTurn — Library Management System To-Do
 
-## Completed in the current front-end prototype
-- [x] Create responsive restaurant webpage.
-- [x] Add sample food menu and food images.
-- [x] Add menu category filters.
-- [x] Add items to cart.
-- [x] Change item quantities and remove items.
-- [x] Calculate subtotal, sample tax, and total.
-- [x] Add a demo Place Order button.
-- [x] Add welcome greeting for Kajal.
+## Completed in the front-end prototype
+- [x] Replace the restaurant ordering page with a library website.
+- [x] Add responsive dashboard and summary cards.
+- [x] Add sample book catalog.
+- [x] Search by book title, author, and category.
+- [x] Filter books by category and availability.
+- [x] Add new books and copy counts.
+- [x] Add demo issue and return actions.
+- [x] Save demo changes in browser local storage.
 
-## Remaining development tasks
-- [ ] Create 7 unique table QR codes.
-- [ ] Detect the table number automatically from the QR link.
-- [ ] Connect Flask backend.
-- [ ] Connect MySQL database for menu, tables, users, and orders.
-- [ ] Save customer orders in the database.
-- [ ] Add real order confirmation and order status tracking.
-- [ ] Add UPI/card payment integration using a secure payment provider.
-- [ ] Add cash-at-counter payment option.
-- [ ] Allow order cancellation within the restaurant's 5-minute policy.
-- [ ] Add Call Waiter feature.
-- [ ] Add service requests: water, extra plate, and bill.
-- [ ] Build kitchen dashboard to view and update orders.
-- [ ] Build admin dashboard to manage menu, prices, and orders.
-- [ ] Add customer ratings and feedback.
-- [ ] Test the website on mobile and desktop.
-- [ ] Add input validation, error handling, and security checks.
+## Remaining development
+- [ ] Add librarian and student registration/login.
+- [ ] Connect backend using Flask or PHP.
+- [ ] Create MySQL database and tables for books, students, and transactions.
+- [ ] Store issue and return records in the database.
+- [ ] Add due dates and overdue book tracking.
+- [ ] Add fine calculation and payment recording if required.
+- [ ] Add edit and delete book controls for librarians.
+- [ ] Add student dashboard with current and past issued books.
+- [ ] Add validation, access control, and security protections.
+- [ ] Test all workflows on desktop and mobile.
 - [ ] Deploy the completed application.
