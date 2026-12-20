@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Scan & Dine - browse the menu and place your restaurant order.">
-  <title>Scan &amp; Dine | Digital Restaurant Menu</title>
+  <meta name="description" content="Library Management System - discover, manage, issue and return books.">
+  <title>PageTurn | Library Management System</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
@@ -12,93 +12,50 @@
   <script src="script.js" defer></script>
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="#" aria-label="Scan and Dine home">
-      <span class="brand-mark">S<span>&</span>D</span>
-      <span>Scan <span class="brand-light">&amp; Dine</span></span>
-    </a>
-    <nav class="desktop-nav" aria-label="Main navigation">
-      <a href="#menu">Menu</a>
-      <a href="#how-it-works">How it works</a>
-    </nav>
-    <a class="cart-link" href="#your-order">Your order <span id="header-cart-count">0</span></a>
+  <header class="topbar">
+    <a class="brand" href="#home"><span class="brand-icon">P</span><span>PageTurn <small>LIBRARY</small></span></a>
+    <nav><a class="active" href="#home">Dashboard</a><a href="#catalog">Book Catalog</a><a href="#manage">Manage Books</a></nav>
+    <span class="status-pill"><i></i> Library open</span>
   </header>
 
-  <main>
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-dot"></span> GOOD FOOD. EASY ORDERING.</p>
-        <p class="welcome-greeting" style="color: var(--green); font-weight: 700; margin-bottom: 12px;">Hello Kajal! 👋 Welcome to Scan &amp; Dine.</p>
-        <h1>Your table.<br><em>Your menu.</em><br>Your way.</h1>
-        <p class="hero-description">Discover delicious food, add your favourites, and place your order right from your table.</p>
-        <a class="primary-button" href="#menu">Explore the menu <span aria-hidden="true">→</span></a>
-        <div class="hero-note"><span aria-hidden="true">✦</span> Freshly prepared. Made with care.</div>
-      </div>
-      <div class="hero-art" role="img" aria-label="A delicious restaurant meal">
-        <div class="hero-image"></div>
-        <div class="hero-sticker"><span>MADE</span><strong>with<br>love</strong><span>FOR YOU ✳</span></div>
-        <div class="hero-caption"><span class="caption-line"></span> A little something delicious</div>
-      </div>
+  <main id="home">
+    <section class="welcome">
+      <div><p class="eyebrow">YOUR SPACE TO DISCOVER</p><h1>A good book is<br><em>a new adventure.</em></h1><p class="welcome-copy">Keep your library organised. Find your next read, manage your collection, and keep track of issued books.</p><a class="primary-btn" href="#catalog">Explore books <span>→</span></a></div>
+      <div class="welcome-art" aria-hidden="true"><div class="sun"></div><div class="book book-one"></div><div class="book book-two"></div><div class="book book-three"></div><div class="plant">✳</div></div>
     </section>
 
-    <section class="steps-section" id="how-it-works">
-      <div class="section-heading compact-heading">
-        <p class="eyebrow">SIMPLE AS 1, 2, 3</p>
-        <h2>Good food is just<br><em>a few taps away.</em></h2>
-      </div>
-      <div class="steps-grid">
-        <article class="step"><span class="step-number">01</span><div class="step-icon">▦</div><h3>Scan the QR</h3><p>Scan the code at your table to open the digital menu.</p></article>
-        <article class="step"><span class="step-number">02</span><div class="step-icon">＋</div><h3>Choose your food</h3><p>Explore the menu and add your favourite dishes to your order.</p></article>
-        <article class="step"><span class="step-number">03</span><div class="step-icon">♡</div><h3>Place your order</h3><p>Review your order and send it to the restaurant.</p></article>
-      </div>
+    <section class="stats" aria-label="Library summary">
+      <article class="stat-card"><span class="stat-icon">▤</span><div><p>Total books</p><strong id="total-books">0</strong></div></article>
+      <article class="stat-card"><span class="stat-icon">✓</span><div><p>Available books</p><strong id="available-books">0</strong></div></article>
+      <article class="stat-card"><span class="stat-icon">↗</span><div><p>Books issued</p><strong id="issued-books">0</strong></div></article>
+      <article class="stat-card"><span class="stat-icon">▣</span><div><p>Categories</p><strong id="category-count">0</strong></div></article>
     </section>
 
-    <section class="menu-section" id="menu">
-      <div class="menu-top">
-        <div class="section-heading">
-          <p class="eyebrow">MADE FRESH, JUST FOR YOU</p>
-          <h2>Explore our <em>menu.</em></h2>
-          <p class="section-description">A few guest favourites to get you started.</p>
-        </div>
-        <span class="menu-tag">✳ GOOD FOOD, GOOD MOOD</span>
-      </div>
-      <div class="category-list" id="category-list" aria-label="Filter menu by category">
-        <button class="category-button active" data-category="All" type="button">All items</button>
-        <button class="category-button" data-category="Starters" type="button">Starters</button>
-        <button class="category-button" data-category="Main Course" type="button">Main course</button>
-        <button class="category-button" data-category="Pizza" type="button">Pizza</button>
-        <button class="category-button" data-category="Drinks" type="button">Drinks</button>
-      </div>
-      <div class="food-grid" id="food-grid" aria-live="polite"></div>
+    <section class="section" id="catalog">
+      <div class="section-heading"><div><p class="eyebrow">THE COLLECTION</p><h2>Browse the catalog</h2><p class="muted">Search your shelves and discover something new.</p></div><span class="results-count" id="results-count">0 books</span></div>
+      <div class="toolbar"><label class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="Search by title, author or category..." aria-label="Search books"></label><select id="category-filter" aria-label="Filter by category"><option value="All">All categories</option></select><select id="availability-filter" aria-label="Filter by availability"><option value="All">All availability</option><option value="Available">Available</option><option value="Issued">Issued</option></select></div>
+      <div class="book-grid" id="book-grid"></div>
+      <div class="empty-state hidden" id="empty-state"><span>⌕</span><h3>No books found</h3><p>Try another search or change your filters.</p></div>
     </section>
 
-    <section class="order-section" id="your-order">
-      <div class="order-heading">
-        <div><p class="eyebrow">YOUR PICKS</p><h2>Your <em>order.</em></h2></div>
-        <span class="order-count" id="order-count">0 items</span>
-      </div>
-      <div class="order-layout">
-        <div class="cart-items" id="cart-items">
-          <div class="empty-cart"><span>♡</span><h3>Your cart is waiting</h3><p>Add something tasty from our menu.</p><a href="#menu">Browse menu →</a></div>
-        </div>
-        <aside class="bill-card">
-          <h3>Bill summary</h3>
-          <div class="bill-row"><span>Subtotal</span><strong id="subtotal">₹0</strong></div>
-          <div class="bill-row"><span>Taxes (5%)</span><strong id="taxes">₹0</strong></div>
-          <div class="bill-divider"></div>
-          <div class="bill-row total-row"><span>Total</span><strong id="total">₹0</strong></div>
-          <button class="checkout-button" id="place-order-button" type="button" disabled>Place order <span>→</span></button>
-          <p class="bill-note">Payment and order submission will be connected to the backend.</p>
-        </aside>
-      </div>
-      <p class="order-message" id="order-message" role="status"></p>
+    <section class="section manage-section" id="manage">
+      <div class="section-heading"><div><p class="eyebrow">LIBRARIAN DESK</p><h2>Manage your books</h2><p class="muted">Add new titles to your collection.</p></div></div>
+      <form id="book-form" class="book-form">
+        <label>Book title<input id="book-title" required maxlength="70" placeholder="e.g. The Alchemist"></label>
+        <label>Author<input id="book-author" required maxlength="50" placeholder="e.g. Paulo Coelho"></label>
+        <label>Category<input id="book-category" required maxlength="30" placeholder="e.g. Fiction"></label>
+        <label>Copies<input id="book-copies" type="number" min="1" max="999" value="1" required></label>
+        <button class="primary-btn" type="submit">+ Add book</button>
+      </form>
+      <p class="form-note">Demo note: changes are saved in this browser using local storage. This is a front-end prototype, not a secure multi-user library database.</p>
     </section>
   </main>
+  <footer><a class="brand footer-brand" href="#home"><span class="brand-icon">P</span><span>PageTurn <small>LIBRARY</small></span></a><p>Read more. Discover more. © <span id="year"></span> PageTurn Library</p></footer>
 
-  <footer class="site-footer">
-    <a class="brand footer-brand" href="#"><span class="brand-mark">S<span>&</span>D</span><span>Scan <span class="brand-light">&amp; Dine</span></span></a>
-    <p>Good food brings people together.</p>
-    <span>© <span id="year"></span> Scan &amp; Dine</span>
-  </footer>
+  <dialog id="book-dialog" class="book-dialog">
+    <form method="dialog" class="dialog-close"><button aria-label="Close">×</button></form>
+    <div id="dialog-content"></div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
