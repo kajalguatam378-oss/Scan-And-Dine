@@ -57,3 +57,30 @@ books.push({id:nextId++,title,author,category,copies,issued:0});save();e.target.
 });
 $("year").textContent=new Date().getFullYear();
 render();
+
+
+let stories=[];
+let magazines=[];
+try{stories=JSON.parse(localStorage.getItem("pageturn-stories"))||[]}catch{stories=[]}
+try{magazines=JSON.parse(localStorage.getItem("pageturn-magazines"))||[]}catch{magazines=[]}
+function renderExtraCollections(){
+  $("story-count").textContent=stories.length+" "+(stories.length===1?"story":"stories");
+  $("magazine-count").textContent=magazines.length+" "+(magazines.length===1?"magazine":"magazines");
+  $("story-grid").innerHTML=stories.map(s=>'<article class="content-card"><span class="content-type">'+escapeHTML(s.category)+' · STORY</span><h3>'+escapeHTML(s.title)+'</h3><p class="byline">By '+escapeHTML(s.author)+'</p><p class="description">'+escapeHTML(s.description||"A story in the PageTurn collection.")+'</p></article>').join("");
+  $("magazine-grid").innerHTML=magazines.map(m=>'<article class="content-card"><span class="content-type">MAGAZINE</span><h3>'+escapeHTML(m.title)+'</h3><p class="byline">Publisher: '+escapeHTML(m.publisher)+'</p><span class="edition">'+escapeHTML(m.edition)+'</span><p class="date">'+(m.date?"Published: "+escapeHTML(m.date):"Publication date not specified")+'</p></article>').join("");
+  $("story-empty").classList.toggle("hidden",stories.length>0);
+  $("magazine-empty").classList.toggle("hidden",magazines.length>0);
+}
+$("story-form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const story={title:$("story-title").value.trim(),author:$("story-author").value.trim(),category:$("story-category").value.trim(),description:$("story-description").value.trim()};
+  if(!story.title||!story.author||!story.category){toast("Please complete the story details.");return}
+  stories.unshift(story);localStorage.setItem("pageturn-stories",JSON.stringify(stories));e.target.reset();renderExtraCollections();toast("Story added successfully.");
+});
+$("magazine-form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const magazine={title:$("magazine-title").value.trim(),publisher:$("magazine-publisher").value.trim(),edition:$("magazine-edition").value.trim(),date:$("magazine-date").value};
+  if(!magazine.title||!magazine.publisher||!magazine.edition){toast("Please complete the magazine details.");return}
+  magazines.unshift(magazine);localStorage.setItem("pageturn-magazines",JSON.stringify(magazines));e.target.reset();renderExtraCollections();toast("Magazine added successfully.");
+});
+renderExtraCollections();
