@@ -14,7 +14,7 @@
 <body>
   <header class="topbar">
     <a class="brand" href="#home"><span class="brand-icon">P</span><span>PageTurn <small>LIBRARY</small></span></a>
-    <nav><a class="active" href="#home">Dashboard</a><a href="#catalog">Book Catalog</a><a href="#manage">Manage Books</a></nav>
+    <nav><a class="active" href="#home">Dashboard</a><a href="#catalog">Books</a><a href="#stories">Stories</a><a href="#magazines">Magazines</a><a href="#manage">Manage</a></nav>
     <span class="status-pill"><i></i> Library open</span>
   </header>
 
@@ -38,6 +38,18 @@
       <div class="empty-state hidden" id="empty-state"><span>⌕</span><h3>No books found</h3><p>Try another search or change your filters.</p></div>
     </section>
 
+
+    <section class="section extra-section" id="stories">
+      <div class="section-heading"><div><p class="eyebrow">SHORT READS & TALES</p><h2>Stories corner</h2><p class="muted">Add and explore stories in your library.</p></div><span class="results-count" id="story-count">0 stories</span></div>
+      <form id="story-form" class="content-form"><label>Story title<input id="story-title" required maxlength="70" placeholder="Enter story title"></label><label>Author<input id="story-author" required maxlength="50" placeholder="Author name"></label><label>Category<input id="story-category" required maxlength="30" placeholder="Adventure, Moral..."></label><label class="wide-field">Short description<textarea id="story-description" rows="2" maxlength="240" placeholder="Write a short summary..."></textarea></label><button class="primary-btn" type="submit">+ Add story</button></form>
+      <div class="content-grid" id="story-grid"></div><div class="empty-state hidden" id="story-empty"><p>No stories added yet. Use the form to add your first story.</p></div>
+    </section>
+
+    <section class="section extra-section" id="magazines">
+      <div class="section-heading"><div><p class="eyebrow">LATEST EDITIONS</p><h2>Magazine shelf</h2><p class="muted">Keep magazine titles and editions organised.</p></div><span class="results-count" id="magazine-count">0 magazines</span></div>
+      <form id="magazine-form" class="content-form"><label>Magazine name<input id="magazine-title" required maxlength="70" placeholder="Enter magazine name"></label><label>Publisher<input id="magazine-publisher" required maxlength="50" placeholder="Publisher name"></label><label>Edition / Issue<input id="magazine-edition" required maxlength="30" placeholder="December 2026"></label><label>Publication date<input id="magazine-date" type="date"></label><button class="primary-btn" type="submit">+ Add magazine</button></form>
+      <div class="content-grid" id="magazine-grid"></div><div class="empty-state hidden" id="magazine-empty"><p>No magazines added yet. Use the form to add your first magazine.</p></div>
+    </section>
     <section class="section manage-section" id="manage">
       <div class="section-heading"><div><p class="eyebrow">LIBRARIAN DESK</p><h2>Manage your books</h2><p class="muted">Add new titles to your collection.</p></div></div>
       <form id="book-form" class="book-form">
