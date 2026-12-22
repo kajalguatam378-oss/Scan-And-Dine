@@ -103,6 +103,8 @@ function showSignedIn(user){
   $("signed-in-role").textContent=user.role==="admin"?"Administrator account":"Student account";
   $("student-panel").classList.toggle("hidden",user.role!=="student");
   $("admin-panel").classList.toggle("hidden",user.role!=="admin");
+  $("admin-management").classList.toggle("hidden",user.role!=="admin");
+  $("manage").classList.toggle("hidden",user.role!=="admin");
 }
 function showSignedOut(){
   apiUser=null;
@@ -110,6 +112,8 @@ function showSignedOut(){
   $("signed-in-area").classList.add("hidden");
   $("student-panel").classList.add("hidden");
   $("admin-panel").classList.add("hidden");
+  $("admin-management").classList.add("hidden");
+  $("manage").classList.add("hidden");
 }
 async function loadServerBooks(){
   const rows=await apiRequest("/api/books");
