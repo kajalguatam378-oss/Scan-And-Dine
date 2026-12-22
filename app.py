@@ -343,3 +343,186 @@ def create_admin():
 
 if __name__ == "__main__":
     app.run(debug=os.getenv("FLASK_DEBUG","false").lower()=="true")
+
+
+# Additional administration and student services
+@app.get("/api/admin/students")
+@login_required("admin")
+def admin_students():
+    conn=db(); cur=conn.cursor(dictionary=True)
+    cur.execute("""SELECT s.id AS student_id,s.student_code,s.phone,s.course,s.joined_on,
+      u.id AS user_id,u.name,u.email,u.is_active
+      FROM students s JOIN users u ON u.id=s.user_id ORDER BY u.name""")
+    rows=cur.fetchall(); cur.close(); conn.close()
+    return respond(rows)
+
+@app.patch("/api/admin/students/<int:user_id>/status")
+@login_required("admin")
+def set_student_status(user_id):
+    data=request.get_json(silent=True) or {}
+    active=bool(data.get("is_active"))
+    conn=db(); cur=conn.cursor()
+    cur.execute("UPDATE users SET is_active=%s WHERE id=%s AND role='student'",(active,user_id))
+    conn.commit(); changed=cur.rowcount; cur.close(); conn.close()
+    return respond(message="Student status updated." if changed else "Student not found.",status=200 if changed else 404)
+
+@app.get("/api/admin/categories")
+@login_required("admin")
+def admin_categories():
+    conn=db(); cur=conn.cursor(dictionary=True)
+    cur.execute("SELECT id,name FROM categories ORDER BY name"); rows=cur.fetchall()
+    cur.close(); conn.close(); return respond(rows)
+
+@app.post("/api/admin/categories")
+@login_required("admin")
+def create_category():
+    name=str((request.get_json(silent=True) or {}).get("name","")).strip()
+    if not name: return respond(status=400,message="Category name is required.")
+    conn=db(); cur=conn.cursor()
+    try:
+        cur.execute("INSERT INTO categories(name) VALUES(%s)",(name,)); conn.commit()
+        item_id=cur.lastrowid
+    except mysql.connector.IntegrityError:
+        cur.close(); conn.close(); return respond(status=409,message="Category already exists.")
+    cur.close(); conn.close(); return respond({"id":item_id,"name":name},201,"Category added.")
+
+@app.delete("/api/admin/categories/<int:item_id>")
+@login_required("admin")
+def remove_category(item_id):
+    conn=db(); cur=conn.cursor(); cur.execute("DELETE FROM categories WHERE id=%s",(item_id,))
+    conn.commit(); changed=cur.rowcount; cur.close(); conn.close()
+    return respond(message="Category deleted." if changed else "Category not found.",status=200 if changed else 404)
+
+@app.get("/api/admin/authors")
+@login_required("admin")
+def admin_authors():
+    conn=db(); cur=conn.cursor(dictionary=True)
+    cur.execute("SELECT id,name FROM authors ORDER BY name"); rows=cur.fetchall()
+    cur.close(); conn.close(); return respond(rows)
+
+@app.post("/api/admin/authors")
+@login_required("admin")
+def create_author():
+    name=str((request.get_json(silent=True) or {}).get("name","")).strip()
+    if not name: return respond(status=400,message="Author name is required.")
+    conn=db(); cur=conn.cursor()
+    try:
+        cur.execute("INSERT INTO authors(name) VALUES(%s)",(name,)); conn.commit(); item_id=cur.lastrowid
+    except mysql.connector.IntegrityError:
+        cur.close(); conn.close(); return respond(status=409,message="Author already exists.")
+    cur.close(); conn.close(); return respond({"id":item_id,"name":name},201,"Author added.")
+
+@app.delete("/api/admin/authors/<int:item_id>")
+@login_required("admin")
+def remove_author(item_id):
+    conn=db(); cur=conn.cursor(); cur.execute("DELETE FROM authors WHERE id=%s",(item_id,))
+    conn.commit(); changed=cur.rowcount; cur.close(); conn.close()
+    return respond(message="Author deleted." if changed else "Author not found.",status=200 if changed else 404)
+
+@app.get("/api/admin/loans")
+@login_required("admin")
+def admin_loans():
+    conn=db(); cur=conn.cursor(dictionary=True)
+    cur.execute("""SELECT l.id,b.title,u.name AS student,s.student_code,l.issue_date,l.due_date,
+      l.returned_date,l.status,COALESCE(f.amount,0) AS fine,COALESCE(f.payment_status,'paid') AS payment_status
+      FROM loans l JOIN books b ON b.id=l.book_id JOIN students s ON s.id=l.student_id
+      JOIN users u ON u.id=s.user_id LEFT JOIN fines f ON f.loan_id=l.id
+      ORDER BY l.issue_date DESC""")
+    rows=cur.fetchall(); cur.close(); conn.close(); return respond(rows)
+
+@app.get("/api/admin/fines")
+@login_required("admin")
+def admin_fines():
+    conn=db(); cur=conn.cursor(dictionary=True)
+    cur.execute("""SELECT f.id,f.loan_id,f.amount,f.payment_status,f.paid_at,b.title,u.name AS student
+      FROM fines f JOIN loans l ON l.id=f.loan_id JOIN books b ON b.id=l.book_id
+      JOIN students s ON s.id=l.student_id JOIN users u ON u.id=s.user_id ORDER BY f.id DESC""")
+    rows=cur.fetchall(); cur.close(); conn.close(); return respond(rows)
+
+@app.post("/api/admin/fines/<int:fine_id>/pay")
+@login_required("admin")
+def mark_fine_paid(fine_id):
+    conn=db(); cur=conn.cursor()
+    cur.execute("UPDATE fines SET payment_status='paid',paid_at=NOW() WHERE id=%s AND payment_status='pending'",(fine_id,))
+    conn.commit(); changed=cur.rowcount; cur.close(); conn.close()
+    return respond(message="Fine marked as paid." if changed else "Pending fine not found.",status=200 if changed else 404)
+
+@app.get("/api/admin/reservations")
+@login_required("admin")
+def admin_reservations():
+    conn=db(); cur=conn.cursor(dictionary=True)
+    cur.execute("""SELECT r.id,r.status,r.reserved_at,b.title,u.name AS student,s.student_code
+      FROM reservations r JOIN books b ON b.id=r.book_id JOIN students s ON s.id=r.student_id
+      JOIN users u ON u.id=s.user_id ORDER BY r.reserved_at DESC""")
+    rows=cur.fetchall(); cur.close(); conn.close(); return respond(rows)
+
+@app.patch("/api/admin/reservations/<int:reservation_id>")
+@login_required("admin")
+def update_reservation(reservation_id):
+    status=str((request.get_json(silent=True) or {}).get("status",""))
+    if status not in ("fulfilled","cancelled","active"):
+        return respond(status=400,message="Invalid reservation status.")
+    conn=db(); cur=conn.cursor()
+    cur.execute("UPDATE reservations SET status=%s WHERE id=%s",(status,reservation_id))
+    conn.commit(); changed=cur.rowcount; cur.close(); conn.close()
+    return respond(message="Reservation updated." if changed else "Reservation not found.",status=200 if changed else 404)
+
+@app.get("/api/my/profile")
+@login_required("student")
+def my_profile():
+    conn=db(); cur=conn.cursor(dictionary=True)
+    cur.execute("""SELECT u.name,u.email,s.student_code,s.phone,s.course,s.joined_on
+      FROM users u JOIN students s ON s.user_id=u.id WHERE u.id=%s""",(session["user_id"],))
+    row=cur.fetchone(); cur.close(); conn.close()
+    return respond(row) if row else respond(status=404,message="Student profile not found.")
+
+@app.get("/api/my/reservations")
+@login_required("student")
+def my_reservations():
+    conn=db(); cur=conn.cursor(dictionary=True); student_id=get_student_id(cur,session["user_id"])
+    cur.execute("""SELECT r.id,r.status,r.reserved_at,b.title FROM reservations r
+      JOIN books b ON b.id=r.book_id WHERE r.student_id=%s ORDER BY r.reserved_at DESC""",(student_id,))
+    rows=cur.fetchall(); cur.close(); conn.close(); return respond(rows)
+
+@app.patch("/api/notifications/<int:notification_id>/read")
+@login_required()
+def mark_notification_read(notification_id):
+    conn=db(); cur=conn.cursor()
+    cur.execute("UPDATE notifications SET is_read=TRUE WHERE id=%s AND user_id=%s",(notification_id,session["user_id"]))
+    conn.commit(); changed=cur.rowcount; cur.close(); conn.close()
+    return respond(message="Notification marked as read." if changed else "Notification not found.",status=200 if changed else 404)
+
+@app.post("/api/password-reset/complete")
+def complete_password_reset():
+    data=request.get_json(silent=True) or {}
+    token=str(data.get("token","")); password=str(data.get("new_password",""))
+    if not token or len(password)<8:
+        return respond(status=400,message="A reset token and password of at least 8 characters are required.")
+    digest=hashlib.sha256(token.encode()).hexdigest()
+    conn=db(); cur=conn.cursor(dictionary=True)
+    cur.execute("SELECT id,user_id FROM password_reset_tokens WHERE token_hash=%s AND used_at IS NULL AND expires_at>UTC_TIMESTAMP()",(digest,))
+    row=cur.fetchone()
+    if not row:
+        cur.close(); conn.close(); return respond(status=400,message="Reset link is invalid or expired.")
+    cur.execute("UPDATE users SET password_hash=%s WHERE id=%s",(generate_password_hash(password),row["user_id"]))
+    cur.execute("UPDATE password_reset_tokens SET used_at=UTC_TIMESTAMP() WHERE user_id=%s AND used_at IS NULL",(row["user_id"],))
+    conn.commit(); cur.close(); conn.close()
+    return respond(message="Password has been reset. Please log in.")
+
+@app.cli.command("send-due-reminders")
+def send_due_reminders():
+    """Create in-app reminders for books due within two days and overdue books."""
+    conn=db(); cur=conn.cursor(dictionary=True)
+    cur.execute("""SELECT l.id,l.due_date,s.user_id,b.title FROM loans l
+      JOIN students s ON s.id=l.student_id JOIN books b ON b.id=l.book_id
+      WHERE l.status='issued' AND l.due_date<=DATE_ADD(CURDATE(),INTERVAL 2 DAY)""")
+    loans=cur.fetchall(); count=0
+    for loan in loans:
+        label="overdue" if loan["due_date"]<date.today() else "due soon"
+        message=f'Reminder: "{loan["title"]}" is {label}. Return date: {loan["due_date"]}.'
+        cur.execute("SELECT id FROM notifications WHERE user_id=%s AND message=%s AND DATE(created_at)=CURDATE()",
+                    (loan["user_id"],message))
+        if not cur.fetchone():
+            notify(cur,loan["user_id"],message); count+=1
+    conn.commit(); cur.close(); conn.close()
+    print(f"Created {count} in-app due reminders.")
