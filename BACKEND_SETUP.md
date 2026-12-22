@@ -36,7 +36,7 @@ Enter the admin name, email and password when prompted. No default admin passwor
 ```powershell
 flask --app app run
 ```
-API health check: http://127.0.0.1:5000/api/health
+Open the complete website: http://127.0.0.1:5000/\nAPI health check: http://127.0.0.1:5000/api/health\n\nKeep the terminal running while using the site. Use the Login section to register a student or sign in. Create the first administrator account with the command above, then sign in using that admin email and password.
 
 ## Implemented API foundation
 - Student registration and login; admin login uses the same secure login route and role.
@@ -48,7 +48,7 @@ API health check: http://127.0.0.1:5000/api/health
 - MySQL tables for authors, categories, ISBN, book images, loans, fines, reservations, reports, notifications and password reset tokens.
 
 ## Still needs completion before production
-- Connect the existing HTML pages/forms to these API routes and build the full admin/student dashboards.
+- Continue connecting remaining HTML pages/forms to API routes and expand the admin/student dashboards. The initial login, student registration, admin metrics, student loan history, book creation, issue and overdue-return controls are now connected.
 - Implement email delivery and the token-verified password-reset completion screen. The forgot-password endpoint intentionally does not reveal whether an account exists; email sending is not configured yet.
 - Add fine-payment workflow, returned-history filters, student/fine reports, due-date reminder scheduler, contact/about pages, and full author/category CRUD screens.
 - Configure HTTPS, secure session cookies, CSRF protection, backups, rate limiting, and production hosting before using real student data.
