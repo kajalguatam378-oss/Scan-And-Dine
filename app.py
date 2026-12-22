@@ -1,6 +1,8 @@
 import hashlib
 import os
 import secrets
+import smtplib
+from email.message import EmailMessage
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 
@@ -152,7 +154,7 @@ def change_password():
 
 @app.post("/api/forgot-password")
 def forgot_password():
-    # Always return the same response to avoid revealing whether an email is registered.
+    # Identical response prevents account enumeration.
     data=request.get_json(silent=True) or {}
     email=str(data.get("email","")).strip().lower()
     conn=db(); cur=conn.cursor(dictionary=True)
@@ -161,9 +163,23 @@ def forgot_password():
         raw=secrets.token_urlsafe(32); digest=hashlib.sha256(raw.encode()).hexdigest()
         cur.execute("INSERT INTO password_reset_tokens(user_id,token_hash,expires_at) VALUES(%s,%s,%s)",
                     (user["id"],digest,datetime.utcnow()+timedelta(minutes=30)))
-        # Email delivery must be configured before production use; do not expose tokens in API responses.
-        app.logger.info("Password reset requested. Configure a trusted email sender to deliver the one-time link.")
-    conn.commit(); cur.close(); conn.close()
+        conn.commit()
+        smtp_host=os.getenv("SMTP_HOST"); smtp_user=os.getenv("SMTP_USER"); smtp_password=os.getenv("SMTP_PASSWORD")
+        sender=os.getenv("SMTP_FROM"); app_url=os.getenv("APP_BASE_URL","http://127.0.0.1:5000/")
+        if smtp_host and smtp_user and smtp_password and sender:
+            try:
+                link=app_url.rstrip("/")+"/?reset_token="+raw+"#student-services"
+                msg=EmailMessage(); msg["Subject"]="PageTurn password reset"; msg["From"]=sender; msg["To"]=email
+                msg.set_content("Use this one-time link within 30 minutes to reset your PageTurn password: "+link)
+                with smtplib.SMTP(smtp_host,int(os.getenv("SMTP_PORT","587"))) as server:
+                    server.starttls(); server.login(smtp_user,smtp_password); server.send_message(msg)
+            except Exception:
+                app.logger.exception("Password reset email could not be delivered.")
+        else:
+            app.logger.warning("SMTP is not configured; password reset email was not sent.")
+    else:
+        conn.commit()
+    cur.close(); conn.close()
     return respond(message="If that email is registered, password reset instructions will be sent.")
 
 @app.get("/api/books")
