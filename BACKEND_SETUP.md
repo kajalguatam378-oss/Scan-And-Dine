@@ -54,3 +54,22 @@ Open the complete website: http://127.0.0.1:5000/\nAPI health check: http://127.
 - Configure HTTPS, secure session cookies, CSRF protection, backups, rate limiting, and production hosting before using real student data.
 
 **Important:** GitHub Pages only serves static files; it cannot run this Flask API or connect to MySQL. Deploy the Python backend to a Python-capable host and configure its database separately. Do not enter real student records in the static demo.
+
+## Optional password reset email
+Fill these values in your local `.env` file to enable reset emails:
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`
+- `APP_BASE_URL` should be the public URL of the deployed Flask website.
+The email contains a one-time link that expires after 30 minutes. Without SMTP credentials, the API deliberately does not expose reset tokens.
+
+## Daily due-date reminders
+Run this command once daily (or schedule it with Windows Task Scheduler):
+```powershell
+flask --app app send-due-reminders
+```
+It creates in-app notifications for books due within two days or already overdue. Email reminders are not configured by this command.
+
+## Current project limitations
+- Fine payment is recorded by an administrator marking a fine as paid; no online payment gateway is connected.
+- Book cover images are supplied as image URLs; direct file upload/storage is not configured.
+- GitHub Pages cannot run Flask or MySQL. Run locally for development or deploy Flask and MySQL separately.
+- Before production use, add CSRF protection, rate limiting, HTTPS, secure cookie configuration, database backups and operational monitoring.
