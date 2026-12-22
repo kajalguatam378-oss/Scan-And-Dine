@@ -207,10 +207,31 @@ def add_book():
 @login_required("admin")
 def update_book(book_id):
     data=request.get_json(silent=True) or {}
-    conn=db(); cur=conn.cursor()
-    cur.execute("UPDATE books SET title=%s,isbn=%s,image_url=%s,description=%s,total_copies=%s WHERE id=%s",
-                (data.get("title"),data.get("isbn"),data.get("image_url"),data.get("description"),int(data.get("total_copies",1)),book_id))
-    conn.commit(); changed=cur.rowcount; cur.close(); conn.close()
+    title=str(data.get("title","")).strip()
+    copies=int(data.get("total_copies",1))
+    if not title or copies<1:
+        return respond(status=400,message="A title and at least one copy are required.")
+    conn=db(); cur=conn.cursor(dictionary=True)
+    cur.execute("SELECT COUNT(*) AS active FROM loans WHERE book_id=%s AND status='issued'",(book_id,))
+    active=cur.fetchone()["active"]
+    if copies<active:
+        cur.close(); conn.close(); return respond(status=409,message="Total copies cannot be less than currently issued copies.")
+    author_id=None; category_id=None
+    author=str(data.get("author","")).strip(); category=str(data.get("category","")).strip()
+    if author:
+        cur.execute("INSERT INTO authors(name) VALUES(%s) ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)",(author,)); author_id=cur.lastrowid
+    if category:
+        cur.execute("INSERT INTO categories(name) VALUES(%s) ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)",(category,)); category_id=cur.lastrowid
+    try:
+        cur.execute("""UPDATE books SET title=%s,author_id=%s,category_id=%s,isbn=%s,
+          image_url=%s,description=%s,total_copies=%s WHERE id=%s""",
+          (title,author_id,category_id,data.get("isbn") or None,data.get("image_url") or None,
+           data.get("description"),copies,book_id))
+        conn.commit(); changed=cur.rowcount
+    except mysql.connector.IntegrityError:
+        conn.rollback(); cur.close(); conn.close()
+        return respond(status=409,message="That ISBN is already assigned to another book.")
+    cur.close(); conn.close()
     return respond(message="Book updated." if changed else "No book was changed.",status=200 if changed else 404)
 
 @app.delete("/api/books/<int:book_id>")
