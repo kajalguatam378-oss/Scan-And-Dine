@@ -180,7 +180,7 @@ $("book-form").addEventListener("submit",async e=>{
   if(!apiUser||apiUser.role!=="admin")return;
   e.preventDefault();e.stopImmediatePropagation();
   try{
-    await apiRequest("/api/books",{method:"POST",body:JSON.stringify({title:$("book-title").value.trim(),author:$("book-author").value.trim(),category:$("book-category").value.trim(),total_copies:Number($("book-copies").value)})});
+    await apiRequest("/api/books",{method:"POST",body:JSON.stringify({title:$("book-title").value.trim(),author:$("book-author").value.trim(),category:$("book-category").value.trim(),total_copies:Number($("book-copies").value),isbn:$("book-isbn").value.trim(),image_url:$("book-image").value.trim()})});
     e.target.reset();$("book-copies").value=1;await loadServerBooks();await loadAdminDashboard();toast("Book saved to MySQL.");
   }catch(error){toast(error.message)}
 },true);
@@ -234,6 +234,9 @@ async function loadAdminExtras(){
   $("admin-reservations-table").innerHTML=tableHTML(["Book / Student","Date","Status","Action"],reservations.map(r=>'<tr><td>'+escapeHTML(r.title)+'<br>'+escapeHTML(r.student)+' ('+escapeHTML(r.student_code)+')</td><td>'+escapeHTML(r.reserved_at)+'</td><td>'+escapeHTML(r.status)+'</td><td>'+(r.status==='active'?'<button class="table-action" data-reservation="'+r.id+'" data-res-status="fulfilled">Fulfil</button> <button class="table-action" data-reservation="'+r.id+'" data-res-status="cancelled">Cancel</button>':'—')+'</td></tr>'));
   $("admin-feedback-table").innerHTML=tableHTML(["Student","Rating","Feedback"],feedback.map(f=>'<tr><td>'+escapeHTML(f.student||"Visitor")+'</td><td>'+escapeHTML(f.rating||"-")+'/5</td><td>'+escapeHTML(f.message)+'</td></tr>'));
   $("admin-messages-table").innerHTML=tableHTML(["Sender","Subject","Message"],messages.map(m=>'<tr><td>'+escapeHTML(m.name)+'<br>'+escapeHTML(m.email)+'</td><td>'+escapeHTML(m.subject||"-")+'</td><td>'+escapeHTML(m.message)+'</td></tr>'));
+  const inventory=await apiRequest("/api/books");
+  $("admin-books-table").innerHTML=tableHTML(["Book","Author / Category","Copies","Actions"],inventory.map(b=>'<tr><td>'+escapeHTML(b.title)+'<br>ISBN: '+escapeHTML(b.isbn||"-")+'</td><td>'+escapeHTML(b.author||"-")+'<br>'+escapeHTML(b.category||"-")+'</td><td>'+b.total_copies+' total / '+b.available_copies+' available</td><td><button class="table-action" data-book-edit="'+b.id+'">Edit</button> <button class="table-action" data-book-delete="'+b.id+'">Delete</button></td></tr>'));
+
 }
 async function refreshRoleDashboard(){
   if(!apiUser)return;
@@ -310,4 +313,27 @@ $("download-students-report").addEventListener("click",async()=>{
 });
 $("download-fines-report").addEventListener("click",async()=>{
   try{downloadCSV("pageturn-fines.csv",await apiRequest("/api/admin/fines"))}catch(error){toast(error.message)}
+});
+
+$("admin-books-table").addEventListener("click",async e=>{
+  const edit=e.target.closest("[data-book-edit]");const del=e.target.closest("[data-book-delete]");
+  try{
+    if(del){
+      if(!confirm("Delete this book record?"))return;
+      await apiRequest("/api/books/"+del.dataset.bookDelete,{method:"DELETE"});
+      await loadServerBooks();await loadAdminExtras();toast("Book deleted.");
+    }
+    if(edit){
+      const book=books.find(b=>String(b.id)===edit.dataset.bookEdit);
+      if(!book)return;
+      const title=prompt("Book title:",book.title);if(title===null)return;
+      const author=prompt("Author:",book.author);if(author===null)return;
+      const category=prompt("Category:",book.category);if(category===null)return;
+      const copies=prompt("Total copies:",book.copies);if(copies===null)return;
+      const isbn=prompt("ISBN:",book.isbn||"");if(isbn===null)return;
+      const image_url=prompt("Cover image URL:",book.image_url||"");if(image_url===null)return;
+      await apiRequest("/api/books/"+book.id,{method:"PUT",body:JSON.stringify({title,author,category,total_copies:Number(copies),isbn,image_url})});
+      await loadServerBooks();await loadAdminExtras();toast("Book details updated.");
+    }
+  }catch(error){toast(error.message)}
 });
