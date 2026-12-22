@@ -6,7 +6,7 @@ from decimal import Decimal
 
 import mysql.connector
 from dotenv import load_dotenv
-from flask import Flask, jsonify, request, session
+from flask import Flask, jsonify, request, session, send_from_directory
 from werkzeug.security import check_password_hash, generate_password_hash
 
 load_dotenv()
@@ -55,6 +55,18 @@ def get_student_id(cursor, user_id):
 
 def notify(cursor, user_id, message):
     cursor.execute("INSERT INTO notifications(user_id,message) VALUES(%s,%s)", (user_id, message))
+
+
+@app.get("/")
+def home():
+    return send_from_directory(".", "index.html")
+
+@app.get("/<path:filename>")
+def frontend_assets(filename):
+    # Serve only the static assets needed by the front-end; never expose .env or source files.
+    if filename not in {"style.css", "script.js", "favicon.ico"}:
+        return respond(status=404, message="Not found.")
+    return send_from_directory(".", filename)
 
 @app.get("/api/health")
 def health():
