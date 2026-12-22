@@ -184,11 +184,18 @@ $("book-form").addEventListener("submit",async e=>{
     e.target.reset();$("book-copies").value=1;await loadServerBooks();await loadAdminDashboard();toast("Book saved to MySQL.");
   }catch(error){toast(error.message)}
 },true);
-$("dialog-content").addEventListener("click",e=>{
+$("dialog-content").addEventListener("click",async e=>{
   const button=e.target.closest("[data-issue],[data-return]");
   if(!button||!apiUser)return;
   e.preventDefault();e.stopImmediatePropagation();
-  toast(apiUser.role==="admin"?"Use the Issue Book form in Admin Dashboard.":"Students can reserve books after backend reservation is connected here.");
+  if(apiUser.role==="student"&&button.hasAttribute("data-issue")){
+    try{await apiRequest("/api/reservations",{method:"POST",body:JSON.stringify({book_id:Number(button.dataset.issue)})});$("book-dialog").close();toast("Book reservation submitted.");}
+    catch(error){toast(error.message)}
+  }else if(apiUser.role==="admin"){
+    toast("Use the Issue Book form in Admin Dashboard.");
+  }else{
+    toast("Please use an administrator account for book returns.");
+  }
 },true);
 async function checkApiStatus(){
   try{
