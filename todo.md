@@ -1,37 +1,58 @@
-# PageTurn — Library Management System Roadmap
+# PageTurn — 44-feature completion tracker
 
-## Existing front-end demo
-- [x] Responsive library dashboard and book catalog.
-- [x] Search by title, author and category; availability filters.
-- [x] Add books and demo issue/return using browser storage.
-- [x] Stories and magazine sections with optional magazine cover URL.
+## Implemented in the project
+- [x] 1 Admin login/logout (shared role-based login and logout).
+- [x] 2 Admin dashboard summary.
+- [x] 3 Student registration.
+- [x] 4 Student login/logout.
+- [x] 5 Student profile view and edit.
+- [x] 6 Add books.
+- [x] 7 Update book details.
+- [x] 8 Delete books (blocked while active loans exist).
+- [x] 9 Book categories: add, list and remove.
+- [x] 10 Book cover image URL.
+- [x] 11 Author management: add, list and remove.
+- [x] 12 ISBN field and unique database constraint.
+- [x] 13 Book search.
+- [x] 14 Search by author.
+- [x] 15 Search by category.
+- [x] 16 Book availability status.
+- [x] 17 Total book copies count.
+- [x] 18 Available book copies count.
+- [x] 19 Book issue.
+- [x] 20 Book return.
+- [x] 21 Issue date.
+- [x] 22 Return date.
+- [x] 23 Due-date reminder generation (daily command; needs scheduling).
+- [x] 24 Late-return calculation.
+- [x] 25 Fine calculation.
+- [x] 26 Fine payment status (admin records payment manually).
+- [x] 27 Issued books history.
+- [x] 28 Returned books history.
+- [x] 29 Student borrowing history.
+- [x] 30 Book reservation.
+- [x] 31 Student's issued books view.
+- [x] 32 Student's return dates view.
+- [x] 33 Student's fine details view.
+- [x] 34 Library reports.
+- [x] 35 Total students report.
+- [x] 36 Overdue books report.
+- [x] 37 Fine collection report.
+- [x] 38 Contact Us form.
+- [x] 39 About Library page.
+- [x] 40 Feedback and reviews.
+- [x] 41 In-app notification system.
+- [x] 42 Change password.
+- [x] 43 Forgot/reset password flow (email requires SMTP configuration).
+- [x] 44 Logout.
 
-## Backend foundation added
-- [x] Flask application and MySQL connection configuration.
-- [x] MySQL schema for users, students, books, authors, categories, loans, fines, reservations, feedback, notifications and password reset tokens.
-- [x] Student registration and role-based login/logout.
-- [x] Student profile view/update and change password.
-- [x] Admin-only book add/update/delete.
-- [x] Book search API.
-- [x] Issue/return API, due dates and late fine calculation.
-- [x] Student loan history and book reservations.
-- [x] Notifications and feedback API.
-- [x] Admin summary and overdue report APIs.
+## Still required before calling it production-ready
+- [ ] Run the full application against a real MySQL server and test all workflows.
+- [ ] Configure and test SMTP delivery for password-reset emails.
+- [ ] Schedule the daily due-reminder command on the server.
+- [ ] Connect an online payment gateway if online fine payments are required.
+- [ ] Add secure book-image file uploads (currently image URL field).
+- [ ] Add CSRF protection, rate limiting, HTTPS, secure production cookies and backups.
+- [ ] Deploy Flask backend and MySQL to production hosting; GitHub Pages is static-only.
 
-## Remaining before all 44 requested features are complete
-- [ ] Connect existing front-end pages/forms to Flask API; build admin and student dashboards.
-- [ ] Add admin/student profile management screens and account activation controls.
-- [ ] Complete author/category CRUD and book image upload management.
-- [ ] Add due-date reminder scheduler and email notification delivery.
-- [ ] Complete forgot-password token verification and trusted email delivery.
-- [ ] Add fine payment recording/status management.
-- [ ] Add returned-books history and student-wise borrowing history screens.
-- [ ] Add reservation queue and librarian fulfilment workflow.
-- [ ] Complete student views for current loans, due dates and fines.
-- [ ] Add total-student, overdue, fine-collection and other downloadable reports.
-- [ ] Add About Library and Contact Us pages.
-- [ ] Add admin screens for feedback/reviews and notification management.
-- [ ] Add CSRF protection, rate limiting, HTTPS, secure production configuration and backups.
-- [ ] Test all 44 features and deploy backend + MySQL to a suitable host.
-
-See `BACKEND_SETUP.md` for setup instructions.
+See `BACKEND_SETUP.md` for setup and deployment notes.
