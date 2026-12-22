@@ -1,30 +1,30 @@
 # PageTurn — Library Management System
 
-A responsive Library Management System project. The repository contains the original HTML/CSS/JavaScript demo plus a Python Flask + MySQL backend foundation.
+A responsive library management project built with HTML5, CSS3, JavaScript, Python Flask and MySQL.
 
-## Main files
-- `index.html`, `style.css`, `script.js` — responsive front-end prototype with book catalog, stories and magazine sections.
-- `app.py` — Flask API for accounts, book management, loans, fines, reservations, notifications, feedback and reports.
-- `schema.sql` — MySQL database tables.
-- `requirements.txt` — Python dependencies.
-- `.env.example` — local configuration template (copy to `.env`; never commit real secrets).
-- `BACKEND_SETUP.md` — setup instructions and current implementation status.
+## Main features
+- Role-based admin and student login/logout.
+- Student registration and profile management.
+- Book catalog, title/author/category/ISBN search, availability and cover images.
+- Admin book create, edit and delete.
+- Issue, return, due dates, overdue tracking and late fine calculation.
+- Student borrowing history, reservations and notifications.
+- Fine payment status recording and collection reports.
+- Author and category management.
+- Student, overdue and fine reports with CSV downloads.
+- Contact Us, About Library and feedback/reviews.
+- Password change and token-based reset flow.
+- Stories and magazine shelf with optional cover image URLs.
 
-## Front-end demo
-- Dashboard counts, book catalog, search and filters.
-- Add books, demo issue/return.
-- Stories and magazine sections, including optional magazine cover image URL.
-- Browser localStorage is used by the front-end demo only.
+## Technology
+- Frontend: HTML5, CSS3, JavaScript
+- Backend: Python Flask
+- Database: MySQL
 
-## Backend API foundation
-- Student registration and role-based login/logout.
-- Student profile and password change.
-- Admin-only book create/update/delete and book search.
-- Issue/return endpoints, due dates and late fine calculation.
-- Student borrowing history, reservations, notifications and feedback.
-- Admin summary and overdue report endpoints.
+## Setup
+Read [BACKEND_SETUP.md](BACKEND_SETUP.md). Run Flask locally to use the connected forms and dashboards. Create the database with `schema.sql`, configure local values in `.env`, create an admin with `flask --app app create-admin`, then run `flask --app app run`.
 
-See [BACKEND_SETUP.md](BACKEND_SETUP.md) for setup instructions and the remaining work.
+## Important deployment notes
+GitHub Pages serves only static files. It cannot run Flask or MySQL. Deploy the Flask application to a Python-capable host and provision MySQL separately. Configure SMTP to deliver password-reset emails and schedule `flask --app app send-due-reminders` daily for in-app due reminders.
 
-## Important
-GitHub Pages can host only the static front-end; it cannot run Flask or connect to MySQL. The API needs a Python-capable server and a separately configured MySQL database. Several items from the full project feature list still need UI integration or completion (including password-reset email delivery, fine-payment workflow, reminder scheduling, full author/category management, and detailed reports). Do not use this prototype for real student records until security hardening and deployment are complete.
+Fine payment is currently recorded manually by an administrator; no payment gateway is connected. Book cover images use URLs rather than uploaded files. Security hardening and full end-to-end testing are required before production use. Do not use real student data on an unconfigured deployment.
