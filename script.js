@@ -337,3 +337,13 @@ $("admin-books-table").addEventListener("click",async e=>{
     }
   }catch(error){toast(error.message)}
 });
+
+$("reset-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  try{
+    await apiRequest("/api/password-reset/complete",{method:"POST",body:JSON.stringify({token:$("reset-token").value.trim(),new_password:$("reset-new-password").value})});
+    e.target.reset();history.replaceState(null,"",location.pathname+"#account");toast("Password reset complete. Please log in.");
+  }catch(error){toast(error.message)}
+});
+const resetToken=new URLSearchParams(location.search).get("reset_token");
+if(resetToken){$("reset-token").value=resetToken;$("student-services").scrollIntoView({behavior:"smooth"});}
