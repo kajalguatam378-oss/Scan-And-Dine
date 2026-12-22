@@ -40,7 +40,7 @@
       </div>
       <div class="account-card signed-in hidden" id="signed-in-area"><div><p class="eyebrow">SIGNED IN</p><h3 id="signed-in-name">Member</h3><p class="muted" id="signed-in-role"></p></div><button class="small-btn" id="logout-button" type="button">Logout</button></div>
       <div class="role-panel hidden" id="student-panel"><h3>Student dashboard</h3><p class="muted">Your borrowing history, due dates and fine status.</p><div id="student-loans" class="table-wrap">No borrowing history loaded.</div></div>
-      <div class="role-panel hidden" id="admin-panel"><h3>Admin dashboard</h3><div class="admin-metrics" id="admin-metrics"></div><p class="muted">Issue a book to a registered student using their student record ID.</p><form id="issue-form" class="inline-admin-form"><label>Book ID<input id="issue-book-id" type="number" min="1" required></label><label>Student record ID<input id="issue-student-id" type="number" min="1" required></label><button class="primary-btn" type="submit">Issue book</button></form><div id="overdue-list" class="table-wrap"></div></div>
+      <div class="role-panel hidden" id="admin-panel"><h3>Admin dashboard</h3><div class="admin-metrics" id="admin-metrics"></div><div class="account-card"><h3>Book inventory management</h3><div id="admin-books-table" class="table-wrap"></div></div><p class="muted">Issue a book to a registered student using their student record ID.</p><form id="issue-form" class="inline-admin-form"><label>Book ID<input id="issue-book-id" type="number" min="1" required></label><label>Student record ID<input id="issue-student-id" type="number" min="1" required></label><button class="primary-btn" type="submit">Issue book</button></form><div id="overdue-list" class="table-wrap"></div></div>
       <p class="form-note">Backend connection uses the local Flask server by default. Run the setup steps in BACKEND_SETUP.md first. Do not use real student data until production security and hosting are configured.</p>
     </section>
 
@@ -49,7 +49,8 @@
       <div class="service-grid">
         <form id="profile-form" class="account-card"><h3>My profile</h3><label>Full name<input id="profile-name" required></label><label>Phone<input id="profile-phone"></label><label>Course<input id="profile-course"></label><button class="primary-btn" type="submit">Save profile</button></form>
         <form id="password-form" class="account-card"><h3>Change password</h3><label>Current password<input id="current-password" type="password" required></label><label>New password<input id="new-password" type="password" minlength="8" required></label><button class="primary-btn" type="submit">Change password</button></form>
-        <form id="forgot-form" class="account-card"><h3>Forgot password</h3><label>Registered email<input id="forgot-email" type="email" required></label><button class="primary-btn" type="submit">Request reset link</button><p class="form-note">Password reset email delivery must be configured by the administrator.</p></form>
+        <form id="forgot-form" class="account-card"><h3>Forgot password</h3><label>Registered email<input id="forgot-email" type="email" required></label><button class="primary-btn" type="submit">Request reset link</button><p class="form-note">A reset email is sent only when SMTP settings are configured.</p></form>
+        <form id="reset-form" class="account-card"><h3>Reset password</h3><label>Reset token<input id="reset-token" required></label><label>New password<input id="reset-new-password" type="password" minlength="8" required></label><button class="primary-btn" type="submit">Set new password</button></form>
         <form id="feedback-form" class="account-card"><h3>Feedback & reviews</h3><label>Rating<select id="feedback-rating"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Average</option><option value="2">2 - Needs improvement</option><option value="1">1 - Poor</option></select></label><label>Your feedback<textarea id="feedback-message" required rows="3"></textarea></label><button class="primary-btn" type="submit">Submit feedback</button></form>
       </div>
       <div class="account-card"><h3>My notifications</h3><div id="notification-list" class="table-wrap">Log in to view notifications.</div></div>
@@ -104,6 +105,8 @@
         <label>Author<input id="book-author" required maxlength="50" placeholder="e.g. Paulo Coelho"></label>
         <label>Category<input id="book-category" required maxlength="30" placeholder="e.g. Fiction"></label>
         <label>Copies<input id="book-copies" type="number" min="1" max="999" value="1" required></label>
+        <label>ISBN<input id="book-isbn" maxlength="25" placeholder="ISBN number"></label>
+        <label>Book image URL<input id="book-image" type="url" placeholder="Cover image link"></label>
         <button class="primary-btn" type="submit">+ Add book</button>
       </form>
       <p class="form-note">Demo note: changes are saved in this browser using local storage. This is a front-end prototype, not a secure multi-user library database.</p>
