@@ -1,30 +1,30 @@
 # PageTurn — Library Management System
 
-A responsive front-end Library Management System prototype built with HTML, CSS, and JavaScript.
+A responsive Library Management System project. The repository contains the original HTML/CSS/JavaScript demo plus a Python Flask + MySQL backend foundation.
 
-## Project files
-- `index.html` — website layout and sections.
-- `style.css` — responsive design and styling.
-- `script.js` — sample catalog, search, filters, book issue/return demo, and local storage.
-- `todo.md` — remaining development checklist.
+## Main files
+- `index.html`, `style.css`, `script.js` — responsive front-end prototype with book catalog, stories and magazine sections.
+- `app.py` — Flask API for accounts, book management, loans, fines, reservations, notifications, feedback and reports.
+- `schema.sql` — MySQL database tables.
+- `requirements.txt` — Python dependencies.
+- `.env.example` — local configuration template (copy to `.env`; never commit real secrets).
+- `BACKEND_SETUP.md` — setup instructions and current implementation status.
 
-## Features in this prototype
-- Library dashboard with total, available, and issued copy counts.
-- Sample book catalog with author and category details.
-- Search books by title, author, or category.
-- Filter by category and availability.
-- Add new books with title, author, category, and copy count.
-- Demo issue and return actions.
-- Saves changes in the current browser using localStorage.
-- Responsive layout for desktop and mobile.
+## Front-end demo
+- Dashboard counts, book catalog, search and filters.
+- Add books, demo issue/return.
+- Stories and magazine sections, including optional magazine cover image URL.
+- Browser localStorage is used by the front-end demo only.
 
-## Run the website
-1. Clone or download this repository.
-2. Open the repository folder in Visual Studio Code.
-3. Open `index.html` in a browser, or use the Live Server extension.
+## Backend API foundation
+- Student registration and role-based login/logout.
+- Student profile and password change.
+- Admin-only book create/update/delete and book search.
+- Issue/return endpoints, due dates and late fine calculation.
+- Student borrowing history, reservations, notifications and feedback.
+- Admin summary and overdue report endpoints.
 
-## Important note
-This version is a front-end demonstration. Data is stored only in the current browser. It does not yet have real user accounts, role-based access, a server, or a shared database. Do not use it to store real student or library records.
+See [BACKEND_SETUP.md](BACKEND_SETUP.md) for setup instructions and the remaining work.
 
-## Planned next step
-Connect a backend (for example, Python Flask or PHP) and a database (such as MySQL) for persistent multi-user records and secure librarian/student access.
+## Important
+GitHub Pages can host only the static front-end; it cannot run Flask or connect to MySQL. The API needs a Python-capable server and a separately configured MySQL database. Several items from the full project feature list still need UI integration or completion (including password-reset email delivery, fine-payment workflow, reminder scheduling, full author/category management, and detailed reports). Do not use this prototype for real student records until security hardening and deployment are complete.
