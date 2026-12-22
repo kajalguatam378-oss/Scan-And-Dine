@@ -31,6 +31,18 @@
       <article class="stat-card"><span class="stat-icon">▣</span><div><p>Categories</p><strong id="category-count">0</strong></div></article>
     </section>
 
+
+    <section class="section account-section" id="account">
+      <div class="section-heading"><div><p class="eyebrow">MEMBER ACCESS</p><h2>Library account</h2><p class="muted">Sign in as a student or administrator to use the connected library services.</p></div><span class="results-count" id="api-status">API: checking…</span></div>
+      <div class="account-grid" id="auth-area">
+        <form class="account-card" id="login-form"><h3>Login</h3><label>Email<input id="login-email" type="email" required autocomplete="username"></label><label>Password<input id="login-password" type="password" required autocomplete="current-password"></label><button class="primary-btn" type="submit">Login</button></form>
+        <form class="account-card" id="register-form"><h3>Student registration</h3><label>Full name<input id="register-name" required maxlength="100"></label><label>Email<input id="register-email" type="email" required></label><label>Student ID<input id="register-code" required maxlength="40"></label><label>Phone (optional)<input id="register-phone" type="tel"></label><label>Course (optional)<input id="register-course"></label><label>Password (minimum 8 characters)<input id="register-password" type="password" minlength="8" required autocomplete="new-password"></label><button class="primary-btn" type="submit">Create student account</button></form>
+      </div>
+      <div class="account-card signed-in hidden" id="signed-in-area"><div><p class="eyebrow">SIGNED IN</p><h3 id="signed-in-name">Member</h3><p class="muted" id="signed-in-role"></p></div><button class="small-btn" id="logout-button" type="button">Logout</button></div>
+      <div class="role-panel hidden" id="student-panel"><h3>Student dashboard</h3><p class="muted">Your borrowing history, due dates and fine status.</p><div id="student-loans" class="table-wrap">No borrowing history loaded.</div></div>
+      <div class="role-panel hidden" id="admin-panel"><h3>Admin dashboard</h3><div class="admin-metrics" id="admin-metrics"></div><p class="muted">Issue a book to a registered student using their student record ID.</p><form id="issue-form" class="inline-admin-form"><label>Book ID<input id="issue-book-id" type="number" min="1" required></label><label>Student record ID<input id="issue-student-id" type="number" min="1" required></label><button class="primary-btn" type="submit">Issue book</button></form><div id="overdue-list" class="table-wrap"></div></div>
+      <p class="form-note">Backend connection uses the local Flask server by default. Run the setup steps in BACKEND_SETUP.md first. Do not use real student data until production security and hosting are configured.</p>
+    </section>
     <section class="section" id="catalog">
       <div class="section-heading"><div><p class="eyebrow">THE COLLECTION</p><h2>Browse the catalog</h2><p class="muted">Search your shelves and discover something new.</p></div><span class="results-count" id="results-count">0 books</span></div>
       <div class="toolbar"><label class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="Search by title, author or category..." aria-label="Search books"></label><select id="category-filter" aria-label="Filter by category"><option value="All">All categories</option></select><select id="availability-filter" aria-label="Filter by availability"><option value="All">All availability</option><option value="Available">Available</option><option value="Issued">Issued</option></select></div>
