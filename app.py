@@ -526,3 +526,49 @@ def send_due_reminders():
             notify(cur,loan["user_id"],message); count+=1
     conn.commit(); cur.close(); conn.close()
     print(f"Created {count} in-app due reminders.")
+
+
+@app.post("/api/contact")
+def contact_message():
+    data=request.get_json(silent=True) or {}
+    name=str(data.get("name","")).strip(); email=str(data.get("email","")).strip()
+    message=str(data.get("message","")).strip(); subject=str(data.get("subject","")).strip()
+    if not name or not email or not message:
+        return respond(status=400,message="Name, email and message are required.")
+    conn=db(); cur=conn.cursor()
+    cur.execute("INSERT INTO contact_messages(name,email,subject,message) VALUES(%s,%s,%s,%s)",
+                (name,email,subject,message))
+    conn.commit(); cur.close(); conn.close()
+    return respond(message="Your message has been sent to the library team.",status=201)
+
+@app.get("/api/admin/feedback")
+@login_required("admin")
+def admin_feedback():
+    conn=db(); cur=conn.cursor(dictionary=True)
+    cur.execute("""SELECT f.id,f.rating,f.message,f.created_at,u.name AS student
+      FROM feedback f LEFT JOIN students s ON s.id=f.student_id
+      LEFT JOIN users u ON u.id=s.user_id ORDER BY f.created_at DESC""")
+    rows=cur.fetchall(); cur.close(); conn.close(); return respond(rows)
+
+@app.get("/api/admin/contact-messages")
+@login_required("admin")
+def admin_contact_messages():
+    conn=db(); cur=conn.cursor(dictionary=True)
+    cur.execute("SELECT id,name,email,subject,message,created_at FROM contact_messages ORDER BY created_at DESC")
+    rows=cur.fetchall(); cur.close(); conn.close(); return respond(rows)
+
+@app.get("/api/admin/reports/students")
+@login_required("admin")
+def report_students():
+    conn=db(); cur=conn.cursor(dictionary=True)
+    cur.execute("SELECT s.student_code,u.name,u.email,s.course,s.joined_on FROM students s JOIN users u ON u.id=s.user_id ORDER BY u.name")
+    rows=cur.fetchall(); cur.close(); conn.close(); return respond(rows)
+
+@app.get("/api/admin/reports/fines")
+@login_required("admin")
+def report_fines():
+    conn=db(); cur=conn.cursor(dictionary=True)
+    cur.execute("""SELECT COALESCE(SUM(CASE WHEN payment_status='paid' THEN amount ELSE 0 END),0) AS collected,
+      COALESCE(SUM(CASE WHEN payment_status='pending' THEN amount ELSE 0 END),0) AS outstanding,
+      COUNT(*) AS fine_records FROM fines""")
+    row=cur.fetchone(); cur.close(); conn.close(); return respond(row)
