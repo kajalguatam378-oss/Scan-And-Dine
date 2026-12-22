@@ -84,3 +84,124 @@ $("magazine-form").addEventListener("submit",e=>{
   magazines.unshift(magazine);localStorage.setItem("pageturn-magazines",JSON.stringify(magazines));e.target.reset();renderExtraCollections();toast("Magazine added successfully.");
 });
 renderExtraCollections();
+
+
+// Flask + MySQL account integration. Open the site through Flask at http://127.0.0.1:5000.
+const API_BASE = window.PAGETURN_API_URL || ((location.hostname==="localhost"||location.hostname==="127.0.0.1") ? location.origin : "http://127.0.0.1:5000");
+let apiUser=null;
+async function apiRequest(path,options={}){
+  const response=await fetch(API_BASE+path,{...options,credentials:"include",headers:{"Content-Type":"application/json",...(options.headers||{})}});
+  const result=await response.json().catch(()=>({message:"Server returned an unreadable response."}));
+  if(!response.ok||result.success===false)throw new Error(result.message||"Request failed.");
+  return result.data;
+}
+function showSignedIn(user){
+  apiUser=user;
+  $("auth-area").classList.add("hidden");
+  $("signed-in-area").classList.remove("hidden");
+  $("signed-in-name").textContent=user.name;
+  $("signed-in-role").textContent=user.role==="admin"?"Administrator account":"Student account";
+  $("student-panel").classList.toggle("hidden",user.role!=="student");
+  $("admin-panel").classList.toggle("hidden",user.role!=="admin");
+}
+function showSignedOut(){
+  apiUser=null;
+  $("auth-area").classList.remove("hidden");
+  $("signed-in-area").classList.add("hidden");
+  $("student-panel").classList.add("hidden");
+  $("admin-panel").classList.add("hidden");
+}
+async function loadServerBooks(){
+  const rows=await apiRequest("/api/books");
+  books=rows.map(b=>({id:b.id,title:b.title,author:b.author||"Unknown author",category:b.category||"Uncategorised",copies:Number(b.total_copies),issued:Number(b.total_copies)-Number(b.available_copies),isbn:b.isbn,image_url:b.image_url,description:b.description,server:true}));
+  nextId=Math.max(0,...books.map(b=>b.id))+1;
+  render();
+}
+async function loadStudentDashboard(){
+  const rows=await apiRequest("/api/my/loans");
+  $("student-loans").innerHTML=rows.length?'<table class="data-table"><thead><tr><th>Book</th><th>Issue date</th><th>Due date</th><th>Status</th><th>Fine</th><th>Payment</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+escapeHTML(x.title)+'</td><td>'+escapeHTML(x.issue_date)+'</td><td>'+escapeHTML(x.due_date)+'</td><td>'+escapeHTML(x.status)+'</td><td>₹'+escapeHTML(x.fine)+'</td><td>'+escapeHTML(x.payment_status)+'</td></tr>').join("")+'</tbody></table>':'No borrowing history yet.';
+}
+async function loadAdminDashboard(){
+  const report=await apiRequest("/api/admin/reports");
+  const metrics=[
+    ["Book copies",report.books.total_copies],
+    ["Students",report.students.total_students],
+    ["Issued",report.issued.issued_books],
+    ["Overdue",report.overdue.overdue_books],
+    ["Pending fines","₹"+report.pending_fines.pending_fines],
+    ["Collected fines","₹"+report.collected_fines.collected_fines]
+  ];
+  $("admin-metrics").innerHTML=metrics.map(m=>'<div class="admin-metric"><span>'+escapeHTML(m[0])+'</span><strong>'+escapeHTML(m[1])+'</strong></div>').join("");
+  const overdue=await apiRequest("/api/admin/overdue");
+  $("overdue-list").innerHTML='<h4>Overdue books</h4>'+(overdue.length?'<table class="data-table"><thead><tr><th>Loan ID</th><th>Book</th><th>Student</th><th>Due date</th><th>Late days</th><th>Action</th></tr></thead><tbody>'+overdue.map(x=>'<tr><td>'+x.id+'</td><td>'+escapeHTML(x.title)+'</td><td>'+escapeHTML(x.student)+'</td><td>'+escapeHTML(x.due_date)+'</td><td>'+x.overdue_days+'</td><td><button class="small-btn" data-server-return="'+x.id+'">Return</button></td></tr>').join("")+'</tbody></table>':'No overdue books.');
+}
+async function refreshRoleDashboard(){
+  if(!apiUser)return;
+  try{
+    if(apiUser.role==="student")await loadStudentDashboard();
+    if(apiUser.role==="admin")await loadAdminDashboard();
+  }catch(error){toast(error.message)}
+}
+$("login-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  try{
+    const user=await apiRequest("/api/login",{method:"POST",body:JSON.stringify({email:$("login-email").value,password:$("login-password").value})});
+    showSignedIn(user);await loadServerBooks();await refreshRoleDashboard();toast("Welcome, "+user.name+".");
+    $("login-form").reset();
+  }catch(error){toast(error.message)}
+});
+$("register-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  try{
+    await apiRequest("/api/register",{method:"POST",body:JSON.stringify({name:$("register-name").value,email:$("register-email").value,password:$("register-password").value,student_code:$("register-code").value,phone:$("register-phone").value,course:$("register-course").value})});
+    e.target.reset();toast("Registration successful. Please log in.");
+  }catch(error){toast(error.message)}
+});
+$("logout-button").addEventListener("click",async()=>{
+  try{await apiRequest("/api/logout",{method:"POST"});showSignedOut();toast("Logged out successfully.");}
+  catch(error){toast(error.message)}
+});
+$("issue-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!apiUser||apiUser.role!=="admin"){toast("Please log in as admin.");return}
+  try{
+    const result=await apiRequest("/api/loans/issue",{method:"POST",body:JSON.stringify({book_id:Number($("issue-book-id").value),student_id:Number($("issue-student-id").value)})});
+    await loadServerBooks();await loadAdminDashboard();e.target.reset();toast("Book issued. Due date: "+result.due_date);
+  }catch(error){toast(error.message)}
+});
+$("overdue-list").addEventListener("click",async e=>{
+  const button=e.target.closest("[data-server-return]");if(!button)return;
+  try{
+    const result=await apiRequest("/api/loans/"+button.dataset.serverReturn+"/return",{method:"POST"});
+    await loadServerBooks();await loadAdminDashboard();toast("Book returned. Fine: ₹"+result.fine);
+  }catch(error){toast(error.message)}
+});
+$("book-form").addEventListener("submit",async e=>{
+  if(!apiUser||apiUser.role!=="admin")return;
+  e.preventDefault();e.stopImmediatePropagation();
+  try{
+    await apiRequest("/api/books",{method:"POST",body:JSON.stringify({title:$("book-title").value.trim(),author:$("book-author").value.trim(),category:$("book-category").value.trim(),total_copies:Number($("book-copies").value)})});
+    e.target.reset();$("book-copies").value=1;await loadServerBooks();await loadAdminDashboard();toast("Book saved to MySQL.");
+  }catch(error){toast(error.message)}
+},true);
+$("dialog-content").addEventListener("click",e=>{
+  const button=e.target.closest("[data-issue],[data-return]");
+  if(!button||!apiUser)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  toast(apiUser.role==="admin"?"Use the Issue Book form in Admin Dashboard.":"Students can reserve books after backend reservation is connected here.");
+},true);
+async function checkApiStatus(){
+  try{
+    await apiRequest("/api/health");
+    $("api-status").textContent="API: connected";
+    $("api-status").classList.remove("api-error");
+    try{
+      const user=await apiRequest("/api/me");
+      showSignedIn(user);await loadServerBooks();await refreshRoleDashboard();
+    }catch{showSignedOut()}
+  }catch{
+    $("api-status").textContent="API: not connected";
+    $("api-status").classList.add("api-error");
+  }
+}
+checkApiStatus();
