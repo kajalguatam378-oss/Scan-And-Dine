@@ -43,6 +43,41 @@
       <div class="role-panel hidden" id="admin-panel"><h3>Admin dashboard</h3><div class="admin-metrics" id="admin-metrics"></div><p class="muted">Issue a book to a registered student using their student record ID.</p><form id="issue-form" class="inline-admin-form"><label>Book ID<input id="issue-book-id" type="number" min="1" required></label><label>Student record ID<input id="issue-student-id" type="number" min="1" required></label><button class="primary-btn" type="submit">Issue book</button></form><div id="overdue-list" class="table-wrap"></div></div>
       <p class="form-note">Backend connection uses the local Flask server by default. Run the setup steps in BACKEND_SETUP.md first. Do not use real student data until production security and hosting are configured.</p>
     </section>
+
+    <section class="section service-section" id="student-services">
+      <div class="section-heading"><div><p class="eyebrow">YOUR LIBRARY ACCOUNT</p><h2>Student services</h2><p class="muted">Manage your profile, password, feedback and notifications.</p></div></div>
+      <div class="service-grid">
+        <form id="profile-form" class="account-card"><h3>My profile</h3><label>Full name<input id="profile-name" required></label><label>Phone<input id="profile-phone"></label><label>Course<input id="profile-course"></label><button class="primary-btn" type="submit">Save profile</button></form>
+        <form id="password-form" class="account-card"><h3>Change password</h3><label>Current password<input id="current-password" type="password" required></label><label>New password<input id="new-password" type="password" minlength="8" required></label><button class="primary-btn" type="submit">Change password</button></form>
+        <form id="forgot-form" class="account-card"><h3>Forgot password</h3><label>Registered email<input id="forgot-email" type="email" required></label><button class="primary-btn" type="submit">Request reset link</button><p class="form-note">Password reset email delivery must be configured by the administrator.</p></form>
+        <form id="feedback-form" class="account-card"><h3>Feedback & reviews</h3><label>Rating<select id="feedback-rating"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Average</option><option value="2">2 - Needs improvement</option><option value="1">1 - Poor</option></select></label><label>Your feedback<textarea id="feedback-message" required rows="3"></textarea></label><button class="primary-btn" type="submit">Submit feedback</button></form>
+      </div>
+      <div class="account-card"><h3>My notifications</h3><div id="notification-list" class="table-wrap">Log in to view notifications.</div></div>
+    </section>
+    <section class="section service-section" id="admin-management">
+      <div class="section-heading"><div><p class="eyebrow">ADMINISTRATION</p><h2>Library management desk</h2><p class="muted">Manage students, authors, categories, reservations, fines and reports.</p></div></div>
+      <div class="service-grid">
+        <form id="author-form" class="account-card"><h3>Add author</h3><label>Author name<input id="author-name" required></label><button class="primary-btn" type="submit">Add author</button></form>
+        <form id="category-form" class="account-card"><h3>Add category</h3><label>Category name<input id="category-name" required></label><button class="primary-btn" type="submit">Add category</button></form>
+      </div>
+      <div class="admin-tools">
+        <div class="account-card"><h3>Students</h3><div id="admin-students-table" class="table-wrap">Admin login required.</div></div>
+        <div class="account-card"><h3>All loans / issued & returned history</h3><div id="admin-loans-table" class="table-wrap">Admin login required.</div></div>
+        <div class="account-card"><h3>Fine collection & payment status</h3><div id="admin-fines-table" class="table-wrap">Admin login required.</div></div>
+        <div class="account-card"><h3>Book reservations</h3><div id="admin-reservations-table" class="table-wrap">Admin login required.</div></div>
+        <div class="account-card"><h3>Feedback & reviews</h3><div id="admin-feedback-table" class="table-wrap">Admin login required.</div></div>
+        <div class="account-card"><h3>Contact messages</h3><div id="admin-messages-table" class="table-wrap">Admin login required.</div></div>
+        <div class="account-card"><h3>Reports</h3><button type="button" class="small-btn" id="download-students-report">Download student report CSV</button> <button type="button" class="small-btn" id="download-fines-report">Download fine report CSV</button></div>
+      </div>
+    </section>
+    <section class="section service-section" id="about">
+      <div class="section-heading"><div><p class="eyebrow">ABOUT PAGETURN</p><h2>About our library</h2></div></div>
+      <div class="account-card"><p class="muted">PageTurn is a welcoming learning space where students can discover books, explore stories and magazines, and keep track of their library activity. Our goal is to make reading resources easy to find and borrow.</p></div>
+    </section>
+    <section class="section service-section" id="contact">
+      <div class="section-heading"><div><p class="eyebrow">WE ARE HERE TO HELP</p><h2>Contact the library</h2></div></div>
+      <form id="contact-form" class="account-card contact-form"><label>Your name<input id="contact-name" required></label><label>Email<input id="contact-email" type="email" required></label><label>Subject<input id="contact-subject"></label><label>Message<textarea id="contact-message" rows="4" required></textarea></label><button class="primary-btn" type="submit">Send message</button></form>
+    </section>
     <section class="section" id="catalog">
       <div class="section-heading"><div><p class="eyebrow">THE COLLECTION</p><h2>Browse the catalog</h2><p class="muted">Search your shelves and discover something new.</p></div><span class="results-count" id="results-count">0 books</span></div>
       <div class="toolbar"><label class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="Search by title, author or category..." aria-label="Search books"></label><select id="category-filter" aria-label="Filter by category"><option value="All">All categories</option></select><select id="availability-filter" aria-label="Filter by availability"><option value="All">All availability</option><option value="Available">Available</option><option value="Issued">Issued</option></select></div>
