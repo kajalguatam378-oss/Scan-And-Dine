@@ -14,7 +14,7 @@
 <body>
   <header class="topbar">
     <a class="brand" href="#home"><span class="brand-icon">P</span><span>PageTurn <small>LIBRARY</small></span></a>
-    <nav><a class="active" href="#home">Dashboard</a><a href="#catalog">Books</a><a href="#stories">Stories</a><a href="#magazines">Magazines</a><a href="#account">Login</a><a href="#manage">Manage</a></nav>
+    <nav><a class="active" href="#home">Dashboard</a><a href="#catalog">Books</a><a href="#stories">Stories</a><a href="#magazines">Magazines</a><a href="#account">Login</a><a href="#manage">Manage</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
     <span class="status-pill"><i></i> Library open</span>
   </header>
 
@@ -58,8 +58,8 @@
     <section class="section service-section" id="admin-management">
       <div class="section-heading"><div><p class="eyebrow">ADMINISTRATION</p><h2>Library management desk</h2><p class="muted">Manage students, authors, categories, reservations, fines and reports.</p></div></div>
       <div class="service-grid">
-        <form id="author-form" class="account-card"><h3>Add author</h3><label>Author name<input id="author-name" required></label><button class="primary-btn" type="submit">Add author</button></form>
-        <form id="category-form" class="account-card"><h3>Add category</h3><label>Category name<input id="category-name" required></label><button class="primary-btn" type="submit">Add category</button></form>
+        <form id="author-form" class="account-card"><h3>Add author</h3><label>Author name<input id="author-name" required></label><button class="primary-btn" type="submit">Add author</button><div id="author-list" class="table-wrap"></div></form>
+        <form id="category-form" class="account-card"><h3>Add category</h3><label>Category name<input id="category-name" required></label><button class="primary-btn" type="submit">Add category</button><div id="category-list" class="table-wrap"></div></form>
       </div>
       <div class="admin-tools">
         <div class="account-card"><h3>Students</h3><div id="admin-students-table" class="table-wrap">Admin login required.</div></div>
@@ -68,7 +68,7 @@
         <div class="account-card"><h3>Book reservations</h3><div id="admin-reservations-table" class="table-wrap">Admin login required.</div></div>
         <div class="account-card"><h3>Feedback & reviews</h3><div id="admin-feedback-table" class="table-wrap">Admin login required.</div></div>
         <div class="account-card"><h3>Contact messages</h3><div id="admin-messages-table" class="table-wrap">Admin login required.</div></div>
-        <div class="account-card"><h3>Reports</h3><button type="button" class="small-btn" id="download-students-report">Download student report CSV</button> <button type="button" class="small-btn" id="download-fines-report">Download fine report CSV</button></div>
+        <div class="account-card"><h3>Reports</h3><button type="button" class="small-btn" id="download-students-report">Download student report CSV</button> <button type="button" class="small-btn" id="download-fines-report">Download fine report CSV</button> <button type="button" class="small-btn" id="download-overdue-report">Download overdue report CSV</button></div>
       </div>
     </section>
     <section class="section service-section" id="about">
