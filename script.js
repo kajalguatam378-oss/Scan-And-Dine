@@ -212,3 +212,102 @@ async function checkApiStatus(){
   }
 }
 checkApiStatus();
+
+
+// Extended forms and management tables for the 44-feature library scope.
+function tableHTML(headers,rows){
+  if(!rows.length)return '<p class="muted">No records found.</p>';
+  return '<table class="data-table"><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table>';
+}
+async function loadNotifications(){
+  const rows=await apiRequest("/api/notifications");
+  $("notification-list").innerHTML=rows.length?tableHTML(["Message","Date","Status"],rows.map(n=>'<tr><td>'+escapeHTML(n.message)+'</td><td>'+escapeHTML(n.created_at)+'</td><td>'+(n.is_read?'Read':'<button class="table-action" data-notification-read="'+n.id+'">Mark read</button>')+'</td></tr>')):'<p class="muted">No notifications yet.</p>';
+}
+async function loadAdminExtras(){
+  const [students,loans,fines,reservations,feedback,messages]=await Promise.all([
+    apiRequest("/api/admin/students"),apiRequest("/api/admin/loans"),apiRequest("/api/admin/fines"),
+    apiRequest("/api/admin/reservations"),apiRequest("/api/admin/feedback"),apiRequest("/api/admin/contact-messages")
+  ]);
+  $("admin-students-table").innerHTML=tableHTML(["Student","ID","Course","Status"],students.map(s=>'<tr><td>'+escapeHTML(s.name)+'<br>'+escapeHTML(s.email)+'</td><td>'+escapeHTML(s.student_code)+'</td><td>'+escapeHTML(s.course||"-")+'</td><td>'+(s.is_active?'Active':'Disabled')+' <button class="table-action" data-student-user="'+s.user_id+'" data-active="'+(!s.is_active)+'">'+(s.is_active?'Disable':'Enable')+'</button></td></tr>'));
+  $("admin-loans-table").innerHTML=tableHTML(["Book","Student","Dates","Status"],loans.map(l=>'<tr><td>'+escapeHTML(l.title)+'</td><td>'+escapeHTML(l.student)+' ('+escapeHTML(l.student_code)+')</td><td>'+escapeHTML(l.issue_date)+' → '+escapeHTML(l.due_date)+(l.returned_date?'<br>Returned: '+escapeHTML(l.returned_date):'')+'</td><td>'+escapeHTML(l.status)+'</td></tr>'));
+  $("admin-fines-table").innerHTML=tableHTML(["Book / Student","Amount","Status","Action"],fines.map(f=>'<tr><td>'+escapeHTML(f.title)+'<br>'+escapeHTML(f.student)+'</td><td>₹'+escapeHTML(f.amount)+'</td><td>'+escapeHTML(f.payment_status)+'</td><td>'+(f.payment_status==='pending'?'<button class="table-action" data-fine-pay="'+f.id+'">Mark paid</button>':'Paid')+'</td></tr>'));
+  $("admin-reservations-table").innerHTML=tableHTML(["Book / Student","Date","Status","Action"],reservations.map(r=>'<tr><td>'+escapeHTML(r.title)+'<br>'+escapeHTML(r.student)+' ('+escapeHTML(r.student_code)+')</td><td>'+escapeHTML(r.reserved_at)+'</td><td>'+escapeHTML(r.status)+'</td><td>'+(r.status==='active'?'<button class="table-action" data-reservation="'+r.id+'" data-res-status="fulfilled">Fulfil</button> <button class="table-action" data-reservation="'+r.id+'" data-res-status="cancelled">Cancel</button>':'—')+'</td></tr>'));
+  $("admin-feedback-table").innerHTML=tableHTML(["Student","Rating","Feedback"],feedback.map(f=>'<tr><td>'+escapeHTML(f.student||"Visitor")+'</td><td>'+escapeHTML(f.rating||"-")+'/5</td><td>'+escapeHTML(f.message)+'</td></tr>'));
+  $("admin-messages-table").innerHTML=tableHTML(["Sender","Subject","Message"],messages.map(m=>'<tr><td>'+escapeHTML(m.name)+'<br>'+escapeHTML(m.email)+'</td><td>'+escapeHTML(m.subject||"-")+'</td><td>'+escapeHTML(m.message)+'</td></tr>'));
+}
+async function refreshRoleDashboard(){
+  if(!apiUser)return;
+  try{
+    if(apiUser.role==="student"){
+      await loadStudentDashboard();await loadNotifications();
+      const p=await apiRequest("/api/my/profile");
+      $("profile-name").value=p.name||"";$("profile-phone").value=p.phone||"";$("profile-course").value=p.course||"";
+    }
+    if(apiUser.role==="admin"){
+      await loadAdminDashboard();await loadAdminExtras();await loadNotifications();
+    }
+  }catch(error){toast(error.message)}
+}
+$("profile-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  try{await apiRequest("/api/me",{method:"PUT",body:JSON.stringify({name:$("profile-name").value,phone:$("profile-phone").value,course:$("profile-course").value})});toast("Profile updated.");}
+  catch(error){toast(error.message)}
+});
+$("password-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  try{await apiRequest("/api/change-password",{method:"POST",body:JSON.stringify({current_password:$("current-password").value,new_password:$("new-password").value})});e.target.reset();toast("Password changed.");}
+  catch(error){toast(error.message)}
+});
+$("forgot-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  try{await apiRequest("/api/forgot-password",{method:"POST",body:JSON.stringify({email:$("forgot-email").value})});toast("If the account exists, reset instructions will be sent once email is configured.");}
+  catch(error){toast(error.message)}
+});
+$("feedback-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  try{await apiRequest("/api/feedback",{method:"POST",body:JSON.stringify({rating:Number($("feedback-rating").value),message:$("feedback-message").value})});e.target.reset();toast("Feedback submitted.");}
+  catch(error){toast(error.message)}
+});
+$("contact-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  try{await apiRequest("/api/contact",{method:"POST",body:JSON.stringify({name:$("contact-name").value,email:$("contact-email").value,subject:$("contact-subject").value,message:$("contact-message").value})});e.target.reset();toast("Message sent to the library.");}
+  catch(error){toast(error.message)}
+});
+$("author-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  try{await apiRequest("/api/admin/authors",{method:"POST",body:JSON.stringify({name:$("author-name").value})});e.target.reset();toast("Author added.");}
+  catch(error){toast(error.message)}
+});
+$("category-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  try{await apiRequest("/api/admin/categories",{method:"POST",body:JSON.stringify({name:$("category-name").value})});e.target.reset();toast("Category added.");}
+  catch(error){toast(error.message)}
+});
+$("admin-management").addEventListener("click",async e=>{
+  const student=e.target.closest("[data-student-user]");
+  const fine=e.target.closest("[data-fine-pay]");
+  const reservation=e.target.closest("[data-reservation]");
+  try{
+    if(student){await apiRequest("/api/admin/students/"+student.dataset.studentUser+"/status",{method:"PATCH",body:JSON.stringify({is_active:student.dataset.active==="true"})});await loadAdminExtras();toast("Student status updated.");}
+    if(fine){await apiRequest("/api/admin/fines/"+fine.dataset.finePay+"/pay",{method:"POST"});await loadAdminExtras();await loadAdminDashboard();toast("Fine marked as paid.");}
+    if(reservation){await apiRequest("/api/admin/reservations/"+reservation.dataset.reservation,{method:"PATCH",body:JSON.stringify({status:reservation.dataset.resStatus})});await loadAdminExtras();toast("Reservation updated.");}
+  }catch(error){toast(error.message)}
+});
+$("notification-list").addEventListener("click",async e=>{
+  const button=e.target.closest("[data-notification-read]");if(!button)return;
+  try{await apiRequest("/api/notifications/"+button.dataset.notificationRead+"/read",{method:"PATCH"});await loadNotifications();}
+  catch(error){toast(error.message)}
+});
+function downloadCSV(filename,rows){
+  if(!rows.length){toast("No report data to download.");return}
+  const keys=Object.keys(rows[0]);
+  const csv=[keys.join(","),...rows.map(row=>keys.map(k=>'"'+String(row[k]??"").replace(/"/g,'""')+'"').join(","))].join("\n");
+  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));
+  const a=document.createElement("a");a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);
+}
+$("download-students-report").addEventListener("click",async()=>{
+  try{downloadCSV("pageturn-students.csv",await apiRequest("/api/admin/reports/students"))}catch(error){toast(error.message)}
+});
+$("download-fines-report").addEventListener("click",async()=>{
+  try{downloadCSV("pageturn-fines.csv",await apiRequest("/api/admin/fines"))}catch(error){toast(error.message)}
+});
