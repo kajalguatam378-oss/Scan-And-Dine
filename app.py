@@ -212,7 +212,7 @@ def add_book():
         cur.execute("INSERT INTO categories(name) VALUES(%s) ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)",(category,)); category_id=cur.lastrowid
     try:
         cur.execute("INSERT INTO books(title,author_id,category_id,isbn,image_url,description,total_copies) VALUES(%s,%s,%s,%s,%s,%s,%s)",
-                    (title,author_id,category_id,data.get("isbn"),data.get("image_url"),data.get("description"),copies))
+                    (title,author_id,category_id,data.get("isbn") or None,data.get("image_url") or None,data.get("description"),copies))
         conn.commit(); book_id=cur.lastrowid
     except mysql.connector.IntegrityError:
         conn.rollback(); cur.close(); conn.close(); return respond(status=409,message="That ISBN is already in use.")
