@@ -237,6 +237,10 @@ async function loadAdminExtras(){
   const inventory=await apiRequest("/api/books");
   $("admin-books-table").innerHTML=tableHTML(["Book","Author / Category","Copies","Actions"],inventory.map(b=>'<tr><td>'+escapeHTML(b.title)+'<br>ISBN: '+escapeHTML(b.isbn||"-")+'</td><td>'+escapeHTML(b.author||"-")+'<br>'+escapeHTML(b.category||"-")+'</td><td>'+b.total_copies+' total / '+b.available_copies+' available</td><td><button class="table-action" data-book-edit="'+b.id+'">Edit</button> <button class="table-action" data-book-delete="'+b.id+'">Delete</button></td></tr>'));
 
+  const [authors,categories]=await Promise.all([apiRequest("/api/admin/authors"),apiRequest("/api/admin/categories")]);
+  $("author-list").innerHTML=authors.map(a=>'<div class="table-row-lite">'+escapeHTML(a.name)+' <button type="button" class="table-action" data-author-delete="'+a.id+'">Remove</button></div>').join("");
+  $("category-list").innerHTML=categories.map(c=>'<div class="table-row-lite">'+escapeHTML(c.name)+' <button type="button" class="table-action" data-category-delete="'+c.id+'">Remove</button></div>').join("");
+
 }
 async function refreshRoleDashboard(){
   if(!apiUser)return;
@@ -347,3 +351,14 @@ $("reset-form").addEventListener("submit",async e=>{
 });
 const resetToken=new URLSearchParams(location.search).get("reset_token");
 if(resetToken){$("reset-token").value=resetToken;$("student-services").scrollIntoView({behavior:"smooth"});}
+
+$("admin-management").addEventListener("click",async e=>{
+  const author=e.target.closest("[data-author-delete]");const category=e.target.closest("[data-category-delete]");
+  try{
+    if(author){await apiRequest("/api/admin/authors/"+author.dataset.authorDelete,{method:"DELETE"});await loadAdminExtras();toast("Author removed.");}
+    if(category){await apiRequest("/api/admin/categories/"+category.dataset.categoryDelete,{method:"DELETE"});await loadAdminExtras();toast("Category removed.");}
+  }catch(error){toast(error.message)}
+});
+$("download-overdue-report").addEventListener("click",async()=>{
+  try{downloadCSV("pageturn-overdue-books.csv",await apiRequest("/api/admin/overdue"))}catch(error){toast(error.message)}
+});
